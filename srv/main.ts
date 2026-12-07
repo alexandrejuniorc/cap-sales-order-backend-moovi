@@ -2,13 +2,10 @@ import cds, { type Service, type Request } from "@sap/cds";
 import {
   type Customers,
   type Product,
-  type Products,
   type SalesOrderHeaders,
   type SalesOrderItem,
   type SalesOrderItems,
 } from "#cds-models/sales";
-import { randomUUID } from "node:crypto";
-import { CustomerService } from "./services/customer/implementation.js";
 import { customerController } from "./factories/controllers/customer.js";
 
 export default (srv: Service) => {
