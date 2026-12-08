@@ -1,4 +1,4 @@
-import type { ProductModel } from "./product.js";
+import { type ProductModel } from "./product.js";
 
 interface SalesOrderItemProps {
   id: string;
