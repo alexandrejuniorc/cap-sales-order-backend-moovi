@@ -3,6 +3,7 @@ import { type SalesOrderItemModel } from "./sales-order-item.js";
 interface SalesOrderHeaderProps {
   id: string;
   customerId: string;
+  totalAmount: number;
   items: SalesOrderItemModel[];
 }
 
@@ -18,6 +19,10 @@ interface ValidateCreationPayloadResponse {
 export class SalesOrderHeaderModel {
   constructor(private props: SalesOrderHeaderProps) {}
 
+  public static create(props: Omit<SalesOrderHeaderProps, "totalAmount">): SalesOrderHeaderModel {
+    return new SalesOrderHeaderModel({ ...props, totalAmount: 0 });
+  }
+
   get id(): string {
     return this.props.id;
   }
@@ -28,6 +33,14 @@ export class SalesOrderHeaderModel {
 
   get items(): SalesOrderItemModel[] {
     return this.props.items;
+  }
+
+  get totalAmount(): number {
+    return this.props.totalAmount;
+  }
+
+  set totalAmount(value: number) {
+    this.props.totalAmount = value;
   }
 
   public validateCreationPayload(data: ValidateCreationPayloadRequest): ValidateCreationPayloadResponse {
@@ -49,6 +62,26 @@ export class SalesOrderHeaderModel {
     return {
       hasError: false,
     };
+  }
+
+  public calculateTotalAmount(): number {
+    this.totalAmount = 0;
+
+    this.items.forEach((item) => {
+      this.totalAmount += (item.price as number) * (item.quantity as number);
+    });
+
+    return this.totalAmount;
+  }
+
+  public calculateDiscount(): number {
+    const IS_BETTER_THAN_30_THOUSAND = this.totalAmount > 30000;
+    if (IS_BETTER_THAN_30_THOUSAND) {
+      const discount = this.totalAmount * (10 / 100);
+      this.totalAmount -= discount;
+    }
+
+    return this.totalAmount;
   }
 
   private validateCustomer(customerId: string): ValidateCreationPayloadResponse {
