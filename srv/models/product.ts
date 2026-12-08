@@ -12,6 +12,14 @@ export class ProductModel {
     return new ProductModel(props);
   }
 
+  get id(): string {
+    return this.props.id;
+  }
+
+  set id(id: string) {
+    this.props.id = id;
+  }
+
   get name(): string {
     return this.props.name;
   }
