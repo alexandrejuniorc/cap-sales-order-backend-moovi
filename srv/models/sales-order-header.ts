@@ -1,3 +1,4 @@
+import type { ValidationResult } from "../@types/index.js";
 import { type SalesOrderItemModel } from "./sales-order-item.js";
 
 interface SalesOrderHeaderProps {
@@ -11,16 +12,11 @@ interface ValidateCreationPayloadRequest {
   customer_id: SalesOrderHeaderProps["customerId"];
 }
 
-interface ValidateCreationPayloadResponse {
-  hasError: boolean;
-  error?: Error;
-}
-
 export class SalesOrderHeaderModel {
   constructor(private props: SalesOrderHeaderProps) {}
 
-  public static create(props: Omit<SalesOrderHeaderProps, "totalAmount">): SalesOrderHeaderModel {
-    return new SalesOrderHeaderModel({ ...props, totalAmount: 0 });
+  public static create(props: Omit<SalesOrderHeaderProps, "id" | "totalAmount">): SalesOrderHeaderModel {
+    return new SalesOrderHeaderModel({ ...props, id: crypto.randomUUID(), totalAmount: 0 });
   }
 
   get id(): string {
@@ -43,7 +39,7 @@ export class SalesOrderHeaderModel {
     this.props.totalAmount = value;
   }
 
-  public validateCreationPayload(data: ValidateCreationPayloadRequest): ValidateCreationPayloadResponse {
+  public validateCreationPayload(data: ValidateCreationPayloadRequest): ValidationResult {
     const customer = this.validateCustomer(data.customer_id);
     if (customer.hasError) {
       return customer;
@@ -84,7 +80,7 @@ export class SalesOrderHeaderModel {
     return this.totalAmount;
   }
 
-  private validateCustomer(customerId: string): ValidateCreationPayloadResponse {
+  private validateCustomer(customerId: string): ValidationResult {
     if (!customerId) {
       return {
         hasError: true,
@@ -97,7 +93,7 @@ export class SalesOrderHeaderModel {
     };
   }
 
-  private validateItems(items: SalesOrderItemModel[]): ValidateCreationPayloadResponse {
+  private validateItems(items: SalesOrderItemModel[]): ValidationResult {
     if (!items || items.length === 0) {
       return {
         hasError: true,
@@ -110,7 +106,7 @@ export class SalesOrderHeaderModel {
     };
   }
 
-  private validateItemsContent(items: SalesOrderItemModel[]): ValidateCreationPayloadResponse {
+  private validateItemsContent(items: SalesOrderItemModel[]): ValidationResult {
     const itemsWithErrors: string[] = [];
 
     items.forEach((item) => {

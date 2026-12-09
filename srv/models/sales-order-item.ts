@@ -1,3 +1,4 @@
+import type { ValidationResult } from "../@types/index.js";
 import { type ProductModel } from "./product.js";
 
 interface SalesOrderItemProps {
@@ -12,16 +13,11 @@ interface ValidateCreationPayloadRequest {
   product_id: SalesOrderItemProps["productId"];
 }
 
-interface ValidateCreationPayloadResponse {
-  hasError: boolean;
-  error?: Error;
-}
-
 export class SalesOrderItemModel {
   constructor(private props: SalesOrderItemProps) {}
 
-  public static create(props: SalesOrderItemProps): SalesOrderItemModel {
-    return new SalesOrderItemModel(props);
+  public static create(props: Omit<SalesOrderItemProps, "id">): SalesOrderItemModel {
+    return new SalesOrderItemModel({ ...props, id: crypto.randomUUID() });
   }
 
   get id(): string {
@@ -64,7 +60,7 @@ export class SalesOrderItemModel {
     this.props.products = value;
   }
 
-  public validateCreationPayload(data: ValidateCreationPayloadRequest): ValidateCreationPayloadResponse {
+  public validateCreationPayload(data: ValidateCreationPayloadRequest): ValidationResult {
     const product = this.products.find((product) => product.id === data.product_id);
 
     if (!product) {
