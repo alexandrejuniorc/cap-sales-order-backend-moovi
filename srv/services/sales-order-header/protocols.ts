@@ -5,6 +5,6 @@ export interface BeforeCreateValidationResult extends ValidationResult {
   totalAmount?: number;
 }
 
-export interface ISalesOrderHeader {
+export interface ISalesOrderHeaderService {
   beforeCreate(data: SalesOrderHeader): Promise<BeforeCreateValidationResult | null>;
 }

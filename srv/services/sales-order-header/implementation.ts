@@ -1,13 +1,13 @@
 import { type SalesOrderHeader } from "#cds-models/sales";
 import { SalesOrderHeaderModel } from "@/srv/models/sales-order-header.js";
-import { type BeforeCreateValidationResult, type ISalesOrderHeader } from "./protocols.js";
+import { type BeforeCreateValidationResult, type ISalesOrderHeaderService } from "./protocols.js";
 import { SalesOrderItemModel } from "@/srv/models/sales-order-item.js";
 import { ProductRepository } from "@/srv/repositories/product/implementation.js";
 import type { ProductModel } from "@/srv/models/product.js";
 import { CustomerRepository } from "@/srv/repositories/customer/implementation.js";
 import type { CustomerModel } from "@/srv/models/customer.js";
 
-export class SalesOrderHeaderService implements ISalesOrderHeader {
+export class SalesOrderHeaderService implements ISalesOrderHeaderService {
   constructor(
     private productRepository: ProductRepository,
     private customerRepository: CustomerRepository,
