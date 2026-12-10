@@ -61,23 +61,24 @@ export class SalesOrderHeaderModel {
   }
 
   public calculateTotalAmount(): number {
-    this.totalAmount = 0;
+    let totalAmount = 0;
 
     this.items.forEach((item) => {
-      this.totalAmount += (item.price as number) * (item.quantity as number);
+      totalAmount += (item.price as number) * (item.quantity as number);
     });
 
-    return this.totalAmount;
+    return totalAmount;
   }
 
   public calculateDiscount(): number {
-    const IS_BETTER_THAN_30_THOUSAND = this.totalAmount > 30000;
+    let totalAmount = this.calculateTotalAmount();
+    const IS_BETTER_THAN_30_THOUSAND = totalAmount > 30000;
     if (IS_BETTER_THAN_30_THOUSAND) {
-      const discount = this.totalAmount * (10 / 100);
-      this.totalAmount -= discount;
+      const discount = totalAmount * (10 / 100);
+      totalAmount -= discount;
     }
 
-    return this.totalAmount;
+    return totalAmount;
   }
 
   private validateCustomer(customerId: string): ValidationResult {
