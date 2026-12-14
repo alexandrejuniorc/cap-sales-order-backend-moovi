@@ -54,6 +54,8 @@ export class ProductModel {
       };
     }
 
+    this.props.stock -= amount;
+
     return {
       hasError: false,
     };

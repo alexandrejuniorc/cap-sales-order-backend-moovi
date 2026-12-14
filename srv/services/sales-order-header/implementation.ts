@@ -1,4 +1,4 @@
-import { type SalesOrderHeader } from "#cds-models/sales";
+import { type SalesOrderHeader, type SalesOrderItem } from "#cds-models/sales";
 import { SalesOrderHeaderModel } from "@/srv/models/sales-order-header.js";
 import { type BeforeCreateValidationResult, type ISalesOrderHeaderService } from "./protocols.js";
 import { SalesOrderItemModel } from "@/srv/models/sales-order-item.js";
@@ -45,6 +45,36 @@ export class SalesOrderHeaderService implements ISalesOrderHeaderService {
       hasError: false,
       totalAmount: salesOrderHeader.calculateTotalAmount(),
     };
+  }
+
+  public async afterCreate(data: SalesOrderHeader): Promise<void> {
+    const salesOrderHeaders = Array.isArray(data) ? data : ([data] as SalesOrderHeader[]);
+
+    for (const salesOrderHeader of salesOrderHeaders) {
+      const products = (await this.getProductsByIds(salesOrderHeader)) as ProductModel[];
+      const salesOrderItems = salesOrderHeader.items as SalesOrderItemModel[];
+      const salesOrderHeaderModel = this.getSalesOrderHeader(salesOrderHeader, salesOrderItems);
+
+      const productsToUpdate = salesOrderHeaderModel.getProducts();
+
+      for (const product of products) {
+        const foundProduct = productsToUpdate.find((p) => p.id === product.id);
+        product.sell(foundProduct?.quantity ?? 0);
+        await this.productRepository.updateStock(product);
+      }
+
+      //   const salesOrderHeaderAsString = JSON.stringify(salesOrderHeader);
+      //   const userWithoutSensitiveData = { id: request.user.id, roles: request.user.roles, attr: request.user.attr };
+      //   const userAsString = JSON.stringify(userWithoutSensitiveData);
+      //   const log = [
+      //     {
+      //       header_id: salesOrderHeader.id,
+      //       userData: userAsString,
+      //       orderData: salesOrderHeaderAsString,
+      //     },
+      //   ];
+      //   await cds.create("sales.SalesOrderLogs").entries(log);
+    }
   }
 
   private async getProductsByIds(data: SalesOrderHeader): Promise<ProductModel[]> {

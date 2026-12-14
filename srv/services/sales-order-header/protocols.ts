@@ -7,4 +7,5 @@ export interface BeforeCreateValidationResult extends ValidationResult {
 
 export interface ISalesOrderHeaderService {
   beforeCreate(data: SalesOrderHeader): Promise<BeforeCreateValidationResult | null>;
+  afterCreate(data: SalesOrderHeader): Promise<void>;
 }
