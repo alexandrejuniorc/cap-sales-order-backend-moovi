@@ -1,3 +1,5 @@
+import type { ValidationResult } from "../@types/index.js";
+
 interface ProductProps {
   id: string;
   name: string;
@@ -42,5 +44,18 @@ export class ProductModel {
 
   set stock(stock: number) {
     this.props.stock = stock;
+  }
+
+  public sell(amount: number): ValidationResult {
+    if (amount > this.props.stock) {
+      return {
+        hasError: true,
+        error: new Error("Insufficient stock"),
+      };
+    }
+
+    return {
+      hasError: false,
+    };
   }
 }
