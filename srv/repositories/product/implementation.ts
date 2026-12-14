@@ -24,4 +24,11 @@ export class ProductRepository implements IProductRepository {
       }),
     );
   }
+
+  public async updateStock(data: Product): Promise<void> {
+    await cds
+      .update("sales.Products")
+      .where({ id: data.id })
+      .with({ stock: { "-=": data.stock } });
+  }
 }
