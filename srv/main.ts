@@ -32,15 +32,12 @@ export default (srv: Service) => {
   });
 
   srv.before("CREATE", "SalesOrderHeaders", async (req: Request) => {
-    console.log({ before: req.data.totalAmount });
-
     const result = await salesOrderHeaderController.beforeCreate(req.data);
     if (result?.hasError) {
       req.reject(400, result.error?.message);
     }
 
     req.data.totalAmount = result?.totalAmount;
-    console.log({ after: req.data.totalAmount });
   });
 
   srv.after("CREATE", "SalesOrderHeaders", async (results: SalesOrderHeaders, request: Request) => {

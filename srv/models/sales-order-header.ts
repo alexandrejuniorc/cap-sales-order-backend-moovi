@@ -81,6 +81,13 @@ export class SalesOrderHeaderModel {
     return totalAmount;
   }
 
+  public getProducts(): { id: string; quantity: number }[] {
+    return this.items.map((item) => ({
+      id: item.productId,
+      quantity: item.quantity,
+    }));
+  }
+
   private validateCustomer(customerId: string): ValidationResult {
     if (!customerId) {
       return {
