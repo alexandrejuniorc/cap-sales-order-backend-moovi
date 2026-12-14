@@ -5,11 +5,11 @@ interface SalesOrderLogProps {
   orderData: string;
 }
 
-export class SalesOrderLog {
+export class SalesOrderLogModel {
   constructor(private props: SalesOrderLogProps) {}
 
-  public static create(props: Omit<SalesOrderLogProps, "id">): SalesOrderLog {
-    return new SalesOrderLog({ ...props, id: crypto.randomUUID() });
+  public static create(props: Omit<SalesOrderLogProps, "id">): SalesOrderLogModel {
+    return new SalesOrderLogModel({ ...props, id: crypto.randomUUID() });
   }
 
   get id(): string {
@@ -42,5 +42,9 @@ export class SalesOrderLog {
 
   set orderData(orderData: string) {
     this.props.orderData = orderData;
+  }
+
+  public toObject(): SalesOrderLogProps {
+    return { ...this.props };
   }
 }
