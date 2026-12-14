@@ -88,6 +88,10 @@ export class SalesOrderHeaderModel {
     }));
   }
 
+  public toString(): string {
+    return JSON.stringify(this.props);
+  }
+
   private validateCustomer(customerId: string): ValidationResult {
     if (!customerId) {
       return {

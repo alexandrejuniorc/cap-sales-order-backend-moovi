@@ -6,11 +6,14 @@ import { ProductRepository } from "@/srv/repositories/product/implementation.js"
 import type { ProductModel } from "@/srv/models/product.js";
 import { CustomerRepository } from "@/srv/repositories/customer/implementation.js";
 import type { CustomerModel } from "@/srv/models/customer.js";
+import { SalesOrderLogModel } from "@/srv/models/sales-order-log.js";
+import type { SalesOrderLogRepository } from "@/srv/repositories/sales-order-log/implementation.js";
 
 export class SalesOrderHeaderService implements ISalesOrderHeaderService {
   constructor(
     private productRepository: ProductRepository,
     private customerRepository: CustomerRepository,
+    private salesOrderLogRepository: SalesOrderLogRepository,
   ) {}
 
   public async beforeCreate(data: SalesOrderHeader): Promise<BeforeCreateValidationResult | null> {
@@ -48,7 +51,8 @@ export class SalesOrderHeaderService implements ISalesOrderHeaderService {
   }
 
   public async afterCreate(data: SalesOrderHeader): Promise<void> {
-    const salesOrderHeaders = Array.isArray(data) ? data : ([data] as SalesOrderHeader[]);
+    const salesOrderHeaders: SalesOrderHeader[] = Array.isArray(data) ? data : ([data] as SalesOrderHeader[]);
+    const logs: SalesOrderLogModel[] = [];
 
     for (const salesOrderHeader of salesOrderHeaders) {
       const products = (await this.getProductsByIds(salesOrderHeader)) as ProductModel[];
@@ -63,17 +67,15 @@ export class SalesOrderHeaderService implements ISalesOrderHeaderService {
         await this.productRepository.updateStock(product);
       }
 
-      //   const salesOrderHeaderAsString = JSON.stringify(salesOrderHeader);
-      //   const userWithoutSensitiveData = { id: request.user.id, roles: request.user.roles, attr: request.user.attr };
-      //   const userAsString = JSON.stringify(userWithoutSensitiveData);
-      //   const log = [
-      //     {
-      //       header_id: salesOrderHeader.id,
-      //       userData: userAsString,
-      //       orderData: salesOrderHeaderAsString,
-      //     },
-      //   ];
-      //   await cds.create("sales.SalesOrderLogs").entries(log);
+      const log = SalesOrderLogModel.create({
+        headerId: salesOrderHeaderModel.id,
+        orderData: salesOrderHeaderModel.toString(),
+        userData: JSON.stringify({ id: "user-id", roles: ["user"], attr: {} }),
+      });
+
+      logs.push(log);
+
+      await this.salesOrderLogRepository.create(logs);
     }
   }
 
