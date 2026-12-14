@@ -1,13 +1,15 @@
-import { type SalesOrderHeader, type SalesOrderItem } from "#cds-models/sales";
-import { SalesOrderHeaderModel } from "@/srv/models/sales-order-header.js";
-import { type BeforeCreateValidationResult, type ISalesOrderHeaderService } from "./protocols.js";
-import { SalesOrderItemModel } from "@/srv/models/sales-order-item.js";
-import { ProductRepository } from "@/srv/repositories/product/implementation.js";
-import type { ProductModel } from "@/srv/models/product.js";
-import { CustomerRepository } from "@/srv/repositories/customer/implementation.js";
+import { type SalesOrderHeader } from "#cds-models/sales";
 import type { CustomerModel } from "@/srv/models/customer.js";
+import { LoggedUserModel } from "@/srv/models/logged-user.js";
+import type { ProductModel } from "@/srv/models/product.js";
+import { SalesOrderHeaderModel } from "@/srv/models/sales-order-header.js";
+import { SalesOrderItemModel } from "@/srv/models/sales-order-item.js";
 import { SalesOrderLogModel } from "@/srv/models/sales-order-log.js";
+import { CustomerRepository } from "@/srv/repositories/customer/implementation.js";
+import { ProductRepository } from "@/srv/repositories/product/implementation.js";
 import type { SalesOrderLogRepository } from "@/srv/repositories/sales-order-log/implementation.js";
+import type { User } from "@sap/cds";
+import { type BeforeCreateValidationResult, type ISalesOrderHeaderService } from "./protocols.js";
 
 export class SalesOrderHeaderService implements ISalesOrderHeaderService {
   constructor(
@@ -50,7 +52,7 @@ export class SalesOrderHeaderService implements ISalesOrderHeaderService {
     };
   }
 
-  public async afterCreate(data: SalesOrderHeader): Promise<void> {
+  public async afterCreate(data: SalesOrderHeader, loggedUser: User): Promise<void> {
     const salesOrderHeaders: SalesOrderHeader[] = Array.isArray(data) ? data : ([data] as SalesOrderHeader[]);
     const logs: SalesOrderLogModel[] = [];
 
@@ -67,11 +69,8 @@ export class SalesOrderHeaderService implements ISalesOrderHeaderService {
         await this.productRepository.updateStock(product);
       }
 
-      const log = SalesOrderLogModel.create({
-        headerId: salesOrderHeaderModel.id,
-        orderData: salesOrderHeaderModel.toString(),
-        userData: JSON.stringify({ id: "user-id", roles: ["user"], attr: {} }),
-      });
+      const user = this.getLoggedUser(loggedUser);
+      const log = this.getSalesOrderLog(salesOrderHeader, user);
 
       logs.push(log);
 
@@ -105,6 +104,22 @@ export class SalesOrderHeaderService implements ISalesOrderHeaderService {
     return SalesOrderHeaderModel.create({
       customerId: data.customer_id as string,
       items: items as SalesOrderItemModel[],
+    });
+  }
+
+  private getLoggedUser(loggedUser: User): LoggedUserModel {
+    return LoggedUserModel.create({
+      id: loggedUser.id,
+      roles: loggedUser.roles as string[],
+      attr: loggedUser.attr,
+    });
+  }
+
+  private getSalesOrderLog(data: SalesOrderHeader, loggedUser: LoggedUserModel): SalesOrderLogModel {
+    return SalesOrderLogModel.create({
+      headerId: data.id as string,
+      orderData: JSON.stringify(data),
+      userData: JSON.stringify(loggedUser),
     });
   }
 }

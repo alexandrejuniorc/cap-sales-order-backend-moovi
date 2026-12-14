@@ -7,8 +7,8 @@ interface LoggedUserProps {
 export class LoggedUserModel {
   constructor(private props: LoggedUserProps) {}
 
-  public static create(props: Omit<LoggedUserProps, "id">): LoggedUserModel {
-    return new LoggedUserModel({ ...props, id: crypto.randomUUID() });
+  public static create(props: LoggedUserProps): LoggedUserModel {
+    return new LoggedUserModel(props);
   }
 
   get id(): string {
