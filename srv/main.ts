@@ -40,31 +40,7 @@ export default (srv: Service) => {
     req.data.totalAmount = result?.totalAmount;
   });
 
-  srv.after("CREATE", "SalesOrderHeaders", async (results: SalesOrderHeaders, request: Request) => {
-    const salesOrderHeaders = Array.isArray(request.data) ? request.data : ([request.data] as SalesOrderHeaders);
-
-    for (const salesOrderHeader of salesOrderHeaders) {
-      const salesOrderItems = salesOrderHeader.items as SalesOrderItems;
-
-      for (const salesOrderItem of salesOrderItems) {
-        await cds
-          .update("sales.Products")
-          .where({ id: salesOrderItem.product_id })
-          .with({ stock: { "-=": salesOrderItem.quantity } });
-      }
-
-      const salesOrderHeaderAsString = JSON.stringify(salesOrderHeader);
-      const userWithoutSensitiveData = { id: request.user.id, roles: request.user.roles, attr: request.user.attr };
-      const userAsString = JSON.stringify(userWithoutSensitiveData);
-      const log = [
-        {
-          header_id: salesOrderHeader.id,
-          userData: userAsString,
-          orderData: salesOrderHeaderAsString,
-        },
-      ];
-
-      await cds.create("sales.SalesOrderLogs").entries(log);
-    }
+  srv.after("CREATE", "SalesOrderHeaders", async (_: SalesOrderHeaders, request: Request) => {
+    await salesOrderHeaderController.afterCreate(request.data, request.user);
   });
 };

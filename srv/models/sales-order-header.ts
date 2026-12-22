@@ -2,7 +2,7 @@ import type { ValidationResult } from "../@types/index.js";
 import { type SalesOrderItemModel } from "./sales-order-item.js";
 
 interface SalesOrderHeaderProps {
-  id: string;
+  id?: string;
   customerId: string;
   totalAmount: number;
   items: SalesOrderItemModel[];
@@ -15,12 +15,12 @@ interface ValidateCreationPayloadRequest {
 export class SalesOrderHeaderModel {
   constructor(private props: SalesOrderHeaderProps) {}
 
-  public static create(props: Omit<SalesOrderHeaderProps, "id" | "totalAmount">): SalesOrderHeaderModel {
-    return new SalesOrderHeaderModel({ ...props, id: crypto.randomUUID(), totalAmount: 0 });
+  public static create(props: Omit<SalesOrderHeaderProps, "totalAmount">): SalesOrderHeaderModel {
+    return new SalesOrderHeaderModel({ ...props, id: props.id ?? crypto.randomUUID(), totalAmount: 0 });
   }
 
-  get id(): string {
-    return this.props.id;
+  get id(): string | undefined {
+    return this.props!.id;
   }
 
   get customerId(): string {

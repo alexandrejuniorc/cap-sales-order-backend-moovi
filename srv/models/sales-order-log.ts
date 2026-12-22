@@ -44,7 +44,7 @@ export class SalesOrderLogModel {
     this.props.orderData = orderData;
   }
 
-  public toObject(): SalesOrderLogProps {
-    return { ...this.props };
+  public toObject(): Omit<SalesOrderLogProps, "id"> & { header_id: string } {
+    return { ...this.props, header_id: this.props.headerId };
   }
 }
