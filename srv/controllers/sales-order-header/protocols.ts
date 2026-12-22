@@ -3,4 +3,5 @@ import { type BeforeCreateValidationResult } from "@/srv/services/sales-order-he
 
 export interface ISalesOrderHeaderController {
   beforeCreate(data: SalesOrderHeader): Promise<BeforeCreateValidationResult | null>;
+  afterCreate(data: SalesOrderHeader): Promise<BeforeCreateValidationResult | null>;
 }

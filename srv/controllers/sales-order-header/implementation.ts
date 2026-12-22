@@ -8,4 +8,8 @@ export class SalesOrderHeaderController implements ISalesOrderHeaderController {
   public async beforeCreate(data: SalesOrderHeader): Promise<BeforeCreateValidationResult | null> {
     return await this.salesOrderHeaderService.beforeCreate(data);
   }
+
+  public async afterCreate(data: SalesOrderHeader): Promise<BeforeCreateValidationResult | null> {
+    return await this.salesOrderHeaderService.afterCreate(data);
+  }
 }
